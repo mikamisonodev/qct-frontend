@@ -45,12 +45,10 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
 
     if (!poi) {
         return (
-            <div className="h-full min-h-[380px] flex flex-col items-center justify-center p-8 text-center text-muted-foreground border rounded-2xl bg-card">
+            <div className="h-full min-h-[360px] flex flex-col items-center justify-center p-6 text-center text-muted-foreground border rounded-2xl bg-card">
                 <Compass className="size-12 stroke-1 text-muted-foreground/60 mb-3" />
                 <h3 className="text-base font-semibold text-foreground">{t("noPoiSelected")}</h3>
-                <p className="text-xs max-w-xs mt-1">
-                    {t("noPoiSelectedDesc")}
-                </p>
+                <p className="text-xs max-w-xs mt-1">{t("noPoiSelectedDesc")}</p>
             </div>
         );
     }
@@ -80,7 +78,7 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
     };
 
     return (
-        <div className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
+        <div className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-xs w-full max-w-full">
             {/* Mobile Top Navigation Bar (if onBack provided) */}
             {onBack && (
                 <div className="md:hidden flex items-center justify-between p-3 border-b border-border bg-background sticky top-0 z-20">
@@ -98,7 +96,7 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
             )}
 
             {/* Header / Media Gallery */}
-            <div className="relative w-full h-64 sm:h-80 md:h-96 bg-muted overflow-hidden shrink-0">
+            <div className="relative w-full h-56 sm:h-72 md:h-80 bg-muted overflow-hidden shrink-0">
                 <img
                     src={poi.images[activeImageIndex] || poi.images[0]}
                     alt={currentLocalization.name}
@@ -110,7 +108,7 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
                     <Badge
                         variant="secondary"
-                        className="backdrop-blur-md bg-black/60 text-emerald-300 border border-emerald-400/30 font-semibold"
+                        className="backdrop-blur-md bg-black/60 text-emerald-300 border border-emerald-400/30 font-semibold text-[11px]"
                     >
                         {getPoiCategory(poi)}
                     </Badge>
@@ -118,6 +116,7 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
                     <div className="flex items-center gap-1.5">
                         <button
                             onClick={() => setIsFavorite(!isFavorite)}
+                            aria-label="Yêu thích"
                             className={`size-8 rounded-full backdrop-blur-md flex items-center justify-center transition-colors ${
                                 isFavorite ? "bg-red-500 text-white" : "bg-black/50 text-white hover:bg-black/70"
                             }`}
@@ -127,6 +126,7 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
                         {onClose && (
                             <button
                                 onClick={onClose}
+                                aria-label="Đóng"
                                 className="size-8 rounded-full bg-black/50 text-white backdrop-blur-md flex items-center justify-center hover:bg-black/70 text-sm font-bold"
                             >
                                 ✕
@@ -137,17 +137,19 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
 
                 {/* Bottom Overlay Title & Rating */}
                 <div className="absolute bottom-3 left-3 right-3 text-white">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <span className="flex items-center gap-1 text-xs text-amber-400 font-semibold bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm border border-amber-400/20">
                             <Star className="size-3.5 fill-current" />
                             {poi.rating}
                         </span>
-                        <span className="text-[11px] text-zinc-300">({poi.reviewsCount} {t("reviews")})</span>
+                        <span className="text-[11px] text-zinc-300">
+                            ({poi.reviewsCount} {t("reviews")})
+                        </span>
                         <span className="text-[11px] text-zinc-300">
                             • {poi.listenCount.toLocaleString()} {t("listens")}
                         </span>
                     </div>
-                    <h2 className="text-lg sm:text-xl font-bold leading-tight drop-shadow-md">
+                    <h2 className="text-base sm:text-xl font-bold leading-tight drop-shadow-md">
                         {currentLocalization.name}
                     </h2>
                 </div>
@@ -155,12 +157,12 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
 
             {/* Photo Thumbnails Switcher */}
             {poi.images.length > 1 && (
-                <div className="flex items-center gap-2 px-4 py-2 border-b border-border bg-muted/20 overflow-x-auto">
+                <div className="flex items-center gap-2 px-3 sm:px-4 py-2 border-b border-border bg-muted/20 overflow-x-auto w-full max-w-full">
                     {poi.images.map((img, idx) => (
                         <button
                             key={img}
                             onClick={() => setActiveImageIndex(idx)}
-                            className={`size-12 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
+                            className={`size-11 sm:size-12 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
                                 activeImageIndex === idx
                                     ? "border-emerald-600 ring-2 ring-emerald-500/30"
                                     : "border-border opacity-70 hover:opacity-100"
@@ -173,34 +175,34 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
             )}
 
             {/* Content Body */}
-            <div className="p-4 sm:p-5 space-y-5 text-sm">
+            <div className="p-3.5 sm:p-5 space-y-4 sm:space-y-5 text-sm">
                 {/* PROMINENT INTRODUCTION / GIỚI THIỆU ĐỊA ĐIỂM */}
-                <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-transparent border border-emerald-500/25 space-y-2">
+                <div className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-transparent border border-emerald-500/25 space-y-2">
                     <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-xs uppercase tracking-wider">
-                        <BookOpen className="size-4 text-emerald-600" />
+                        <BookOpen className="size-4 text-emerald-600 shrink-0" />
                         <span>{t("meaningAndIntro")}</span>
                     </div>
-                    <p className="text-sm leading-relaxed text-foreground font-normal">
+                    <p className="text-xs sm:text-sm leading-relaxed text-foreground font-normal">
                         {currentLocalization.description}
                     </p>
                 </div>
 
                 {/* 3. Multilingual Audio Guide Player */}
-                <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-3">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <div className="size-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                <div className="p-3 sm:p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <div className="size-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
                                 <Volume2 className="size-4" />
                             </div>
-                            <div>
-                                <h4 className="text-xs font-bold text-foreground">{t("audioTitle")}</h4>
-                                <p className="text-[11px] text-muted-foreground">
+                            <div className="min-w-0">
+                                <h4 className="text-xs font-bold text-foreground truncate">{t("audioTitle")}</h4>
+                                <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
                                     {t("audioSubtitle")} ({currentLocalization.langLabel})
                                 </p>
                             </div>
                         </div>
 
-                        <Badge variant="success" className="text-[10px] gap-1">
+                        <Badge variant="success" className="text-[10px] gap-1 shrink-0">
                             <CheckCircle2 className="size-3" />
                             {poi.audioStatus === "completed" ? t("audioReady") : t("audioProcessing")}
                         </Badge>
@@ -221,8 +223,8 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
                     </div>
 
                     {/* Controls */}
-                    <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between pt-1 gap-2 flex-wrap sm:flex-nowrap">
+                        <div className="flex items-center gap-1.5 sm:gap-2">
                             <button
                                 onClick={() => setIsPlayingAudio(!isPlayingAudio)}
                                 className="h-8 px-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 text-xs font-medium transition-colors shadow-xs"
@@ -250,7 +252,7 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
                             </button>
                         </div>
 
-                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-muted-foreground shrink-0">
                             <Sparkles className="size-3 text-emerald-600" />
                             <span>{t("aiTtsModel")}</span>
                         </div>
@@ -259,30 +261,38 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
 
                 {/* 4. Specifications & Geofence Details */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-3 rounded-xl bg-muted/40 border border-border flex items-start gap-2">
+                    <div className="p-2.5 sm:p-3 rounded-xl bg-muted/40 border border-border flex items-start gap-2 min-w-0">
                         <Radio className="size-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <div>
-                            <span className="text-[11px] text-muted-foreground block">{t("geofence")}</span>
-                            <span className="font-semibold text-foreground">{poi.geofenceRadius} {t("metersUnit")}</span>
+                        <div className="min-w-0">
+                            <span className="text-[10px] sm:text-[11px] text-muted-foreground block truncate">
+                                {t("geofence")}
+                            </span>
+                            <span className="font-semibold text-foreground truncate block">
+                                {poi.geofenceRadius} {t("metersUnit")}
+                            </span>
                         </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-muted/40 border border-border flex items-start gap-2">
+                    <div className="p-2.5 sm:p-3 rounded-xl bg-muted/40 border border-border flex items-start gap-2 min-w-0">
                         <Clock className="size-4 text-teal-600 shrink-0 mt-0.5" />
-                        <div>
-                            <span className="text-[11px] text-muted-foreground block">{t("openingHours")}</span>
-                            <span className="font-semibold text-foreground line-clamp-1">{formatOpeningHours(poi.openingHours)}</span>
+                        <div className="min-w-0">
+                            <span className="text-[10px] sm:text-[11px] text-muted-foreground block truncate">
+                                {t("openingHours")}
+                            </span>
+                            <span className="font-semibold text-foreground truncate block">
+                                {formatOpeningHours(poi.openingHours)}
+                            </span>
                         </div>
                     </div>
                 </div>
 
                 {/* 5. Address & Coordinates */}
-                <div className="p-3 rounded-xl bg-muted/40 border border-border space-y-1.5 text-xs">
-                    <div className="flex items-start gap-2">
+                <div className="p-3 rounded-xl bg-muted/40 border border-border space-y-1 text-xs min-w-0">
+                    <div className="flex items-start gap-2 min-w-0">
                         <MapPin className="size-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span className="text-foreground">{poi.address}</span>
+                        <span className="text-foreground break-words min-w-0">{poi.address}</span>
                     </div>
-                    <div className="text-[11px] text-muted-foreground pl-6">
+                    <div className="text-[11px] text-muted-foreground pl-6 truncate">
                         {tPoi("coordinates")}: {poi.location.lat.toFixed(6)}, {poi.location.lng.toFixed(6)}
                     </div>
                 </div>
@@ -293,14 +303,14 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
                         href={`https://www.google.com/maps/dir/?api=1&destination=${poi.location.lat},${poi.location.lng}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex-1"
+                        className="flex-1 min-w-0"
                     >
                         <Button className="w-full h-10 text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm">
-                            <Navigation className="size-4" />
-                            {t("directionsToPoint")}
+                            <Navigation className="size-4 shrink-0" />
+                            <span className="truncate">{t("directionsToPoint")}</span>
                         </Button>
                     </a>
-                    <Button variant="outline" size="icon" className="h-10 w-10">
+                    <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label="Chia sẻ">
                         <Share2 className="size-4" />
                     </Button>
                 </div>
@@ -318,21 +328,23 @@ export function PoiDetailView({ poi, onClose, onBack, onSelectNearby, allPois = 
                                     <button
                                         key={near.id}
                                         onClick={() => onSelectNearby && onSelectNearby(near)}
-                                        className="w-full p-2.5 rounded-xl border border-border hover:border-emerald-500/50 bg-background hover:bg-muted/50 transition-all flex items-center gap-3 text-left"
+                                        className="w-full p-2.5 rounded-xl border border-border hover:border-emerald-500/50 bg-background hover:bg-muted/50 transition-all flex items-center gap-3 text-left min-w-0"
                                     >
                                         <img
                                             src={near.images[0]}
                                             alt={nearLoc.name}
-                                            className="size-12 rounded-lg object-cover shrink-0"
+                                            className="size-11 sm:size-12 rounded-lg object-cover shrink-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="font-semibold text-xs text-foreground truncate">
                                                 {nearLoc.name}
                                             </div>
-                                            <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                                            <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5 truncate">
                                                 <span>{getPoiCategory(near)}</span>
                                                 <span>•</span>
-                                                <span className="text-emerald-600">{t("geofence")} {near.geofenceRadius}m</span>
+                                                <span className="text-emerald-600 font-medium">
+                                                    {t("geofence")} {near.geofenceRadius}m
+                                                </span>
                                             </div>
                                         </div>
                                     </button>

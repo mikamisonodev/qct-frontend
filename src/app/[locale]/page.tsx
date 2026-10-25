@@ -21,10 +21,10 @@ export default function HomePage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col relative text-foreground">
-            {/* Mountain Panorama Fixed Background */}
+        <div className="min-h-dvh flex flex-col relative text-foreground w-full max-w-full overflow-x-hidden">
+            {/* Mountain Panorama Fixed Background - without bg-fixed to avoid mobile WebKit viewport zoom bugs */}
             <div
-                className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat bg-fixed pointer-events-none"
+                className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat pointer-events-none"
                 style={{ backgroundImage: "url('/images/ba-den-bg.jpg')" }}
             >
                 {/* Subtle overlay gradient to ensure high readability */}
@@ -43,7 +43,7 @@ export default function HomePage() {
             />
 
             {/* Main Content Area */}
-            <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5">
+            <main className="flex-1 max-w-4xl w-full mx-auto px-3 py-3.5 sm:px-6 sm:py-6 space-y-4 sm:space-y-5">
                 {currentTab === "poi" ? (
                     <>
                         {/* 1. Destination Dropdown Selector & Quick Navigation */}

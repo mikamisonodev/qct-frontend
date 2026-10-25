@@ -4,3 +4,14 @@ declare module "bun" {
         readonly NEXT_PUBLIC_API_BASE_URL: string;
     }
 }
+
+declare module "@serwist/next/worker" {
+    export const defaultCache: any;
+}
+
+interface ServiceWorkerGlobalScope extends EventTarget {
+    __SW_MANIFEST: any;
+    skipWaiting(): Promise<void>;
+    clients: any;
+    addEventListener(type: string, listener: (event: any) => void): void;
+}
