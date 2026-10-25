@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { fontMono, fontSans, fontSerif } from "@/config/font";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
-import { TooltipProvider } from "@/components/ui/tooltip";
 
 export const metadata: Metadata = {
     title: {
@@ -18,9 +17,20 @@ export const metadata: Metadata = {
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
     return (
-        <html suppressHydrationWarning data-scroll-behavior="smooth" lang="vi" dir="ltr">
+        <html suppressHydrationWarning data-scroll-behavior="smooth">
+            <head>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            if (typeof window !== 'undefined' && 'caches' in window) {
+                                caches.delete('qct-pwa-cache-v1');
+                            }
+                        `,
+                    }}
+                />
+            </head>
             <body className={cn(fontSans.variable, fontSerif.variable, fontMono.variable, "antialiased")}>
-                <TooltipProvider>{children}</TooltipProvider>
+                {children}
             </body>
         </html>
     );
