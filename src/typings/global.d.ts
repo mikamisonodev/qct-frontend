@@ -1,0 +1,6 @@
+declare module "bun" {
+    interface Env {
+        readonly NODE_ENV: "development" | "production" | "test";
+        readonly NEXT_PUBLIC_API_BASE_URL: string;
+    }
+}

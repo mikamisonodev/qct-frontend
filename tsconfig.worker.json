@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "target": "esnext",
+        "types": ["@serwist/next/typings"],
+        "lib": ["ESNext", "WebWorker"],
+        "moduleResolution": "node",
+        "strict": true,
+        "skipLibCheck": true,
+        "isolatedModules": true
+    },
+    "include": ["worker/**/*"]
+}

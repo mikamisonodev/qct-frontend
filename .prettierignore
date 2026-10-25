@@ -1,0 +1,7 @@
+package.json
+pnpm-*.yaml
+bun.lock
+.drizzle
+.github
+.claude
+.next
