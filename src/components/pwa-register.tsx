@@ -2,7 +2,7 @@
 
 import { Download, WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -11,19 +11,27 @@ interface BeforeInstallPromptEvent extends Event {
     userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+const STANDALONE_QUERY = "(display-mode: standalone)";
+
+function subscribeStandalone(onChange: () => void) {
+    const mql = window.matchMedia(STANDALONE_QUERY);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+}
+
+const getStandaloneSnapshot = () => window.matchMedia(STANDALONE_QUERY).matches;
+const getStandaloneServerSnapshot = () => false;
+
 export function PwaRegister() {
     const t = useTranslations("common");
     const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-    const [isInstalled, setIsInstalled] = useState<boolean>(false);
+    const isStandalone = useSyncExternalStore(subscribeStandalone, getStandaloneSnapshot, getStandaloneServerSnapshot);
+    const [justInstalled, setJustInstalled] = useState<boolean>(false);
+    const isInstalled = isStandalone || justInstalled;
     const [isOnline, setIsOnline] = useState<boolean>(true);
     const [showInstallBanner, setShowInstallBanner] = useState<boolean>(false);
 
     useEffect(() => {
-        // Sync standalone display mode after mount to prevent hydration mismatch
-        if (typeof window !== "undefined" && window.matchMedia("(display-mode: standalone)").matches) {
-            setIsInstalled(true);
-        }
-
         // Clean stale caches from old service worker
         if (typeof window !== "undefined" && "caches" in window) {
             caches.delete("qct-pwa-cache-v1");
@@ -74,7 +82,7 @@ export function PwaRegister() {
         await installPrompt.prompt();
         const choiceResult = await installPrompt.userChoice;
         if (choiceResult.outcome === "accepted") {
-            setIsInstalled(true);
+            setJustInstalled(true);
             setShowInstallBanner(false);
         }
         setInstallPrompt(null);
@@ -98,9 +106,7 @@ export function PwaRegister() {
                     </div>
                     <div className="flex-1 text-xs">
                         <div className="font-semibold text-foreground">{t("installPwaTitle")}</div>
-                        <p className="text-muted-foreground mt-0.5">
-                            {t("installPwaDesc")}
-                        </p>
+                        <p className="text-muted-foreground mt-0.5">{t("installPwaDesc")}</p>
                     </div>
                     <div className="flex items-center gap-1.5">
                         <Button size="xs" onClick={handleInstallClick}>
