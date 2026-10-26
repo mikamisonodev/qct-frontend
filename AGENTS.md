@@ -108,3 +108,4 @@ bun run format
 - Each file has a maximum of 500 lines. If a file exceeds this limit, consider splitting it into smaller files while maintaining the overall structure and functionality.
 - Use `src/typings/` for global TypeScript declarations. Avoid polluting the global namespace with unnecessary types.
 - Use `src/styles/` for global CSS and theme styles. Avoid using inline styles or CSS modules unless absolutely necessary.
+- If you need create a form, please mind that we are using `react-hook-form`, `zod`, `@hookform/resolvers` for form validation. Avoid using other form libraries unless absolutely necessary.
