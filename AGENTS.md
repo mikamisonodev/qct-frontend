@@ -22,15 +22,10 @@ qct-frontend/
 ├── public/
 ├── src/
 │   ├── app/
-│   │   ├── (non-translated)/
-│   │   │   ├── layout.tsx
-│   │   │   ├── admin/
-│   │   │   └── owner/
-│   │   └── (translated)/
-│   │       ├── layout.tsx
-│   │       └── [locale]/
-│   │           ├── page.tsx
-│   │           └── ...
+│   │   ├── [locale]/
+│   │   │   ├── (non-translate)/
+│   │   │   └── (translate)/
+│   │   └── global.css
 │   ├── components/
 │   │   ├── ...
 │   │   └── ui/
