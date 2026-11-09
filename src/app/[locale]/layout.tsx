@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 
+import QueryProvider from "@/components/providers/query-provider";
 import { inter } from "@/configs/fonts";
 import { siteConfig } from "@/configs/site";
 import { routing } from "@/i18n/routing";
@@ -26,7 +27,9 @@ const RootLayout = async ({ children }: LayoutProps<"/[locale]">) => {
     return (
         <html lang={locale} dir="ltr" suppressHydrationWarning>
             <body className={cn("h-full antialiased font-sans", inter.variable)}>
-                <NextIntlClientProvider>{children}</NextIntlClientProvider>
+                <NextIntlClientProvider>
+                    <QueryProvider>{children}</QueryProvider>
+                </NextIntlClientProvider>
             </body>
         </html>
     );
