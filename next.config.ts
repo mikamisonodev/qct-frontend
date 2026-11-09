@@ -20,10 +20,6 @@ const nextConfig: NextConfig = {
     devIndicators: false,
 };
 
-const withNextIntl = createNextIntlPlugin({
-    experimental: {
-        createMessagesDeclaration: "./src/i18n/messages/en.json",
-    },
-});
+const withNextIntl = createNextIntlPlugin();
 
 export default withNextIntl(nextConfig);
