@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     output: "standalone",
     reactCompiler: true,
     devIndicators: false,
+    allowedDevOrigins: ["*.misonomika.dev"],
 };
 
 const withNextIntl = createNextIntlPlugin();
