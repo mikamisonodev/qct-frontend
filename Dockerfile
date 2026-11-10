@@ -22,7 +22,6 @@ RUN bun run build
 FROM base AS runner
 WORKDIR /app
 
-RUN groupadd --system --gid 1001 bun
 RUN useradd --system --uid 1001 nextjs
 
 COPY --from=builder /app/next.config.ts ./
