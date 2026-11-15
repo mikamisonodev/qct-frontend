@@ -7,6 +7,8 @@ on:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{github.repository_owner}}/qct-app-guest
+  API_BASE_URL: https://api.misonomika.dev
+  STATIC_URL: https://media.misonomika.dev/qct
 
 jobs:
   build-and-push:
@@ -38,6 +40,10 @@ jobs:
           context: .
           push: true
           tags: ${{env.REGISTRY}}/${{env.IMAGE_NAME}}:latest
+          build-args: |
+            API_BASE_URL=${{env.API_BASE_URL}}
+            STATIC_URL=${{env.STATIC_URL}}
+            GIT_HASH=${{github.sha}}
 
       - name: Trigger aaPanel Webhook
         run: |
