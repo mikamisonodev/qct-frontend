@@ -43,7 +43,7 @@ jobs:
           build-args: |
             API_BASE_URL=${{env.API_BASE_URL}}
             STATIC_URL=${{env.STATIC_URL}}
-            GIT_HASH=${{github.sha}}
+            DEPLOYMENT_ID=${{github.sha}}
 
       - name: Trigger aaPanel Webhook
         run: |
