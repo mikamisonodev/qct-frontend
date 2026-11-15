@@ -25,4 +25,4 @@ api-reference.yaml
 **/compose.y*ml
 **/Dockerfile*
 *.tsbuildinfo
-.gitkeep
+**/.gitkeep
