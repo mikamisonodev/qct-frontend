@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
-    generateBuildId: async () => process.env.GIT_HASH,
+    deploymentId: process.env.GIT_HASH,
     experimental: {
         agentFeedback: true,
     },
@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
     output: "standalone",
     reactCompiler: true,
     devIndicators: false,
-    allowedDevOrigins: ["*.misonomika.dev"],
 };
 
 const withNextIntl = createNextIntlPlugin();
