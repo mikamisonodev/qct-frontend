@@ -12,10 +12,13 @@ RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache bun install --froz
 # Disable telemetry during the build
 ENV NEXT_TELEMETRY_DISABLED=1
 
-ARG API_BASE_URL="https://api.misonomika.dev"
-ARG STATIC_URL="https://media.misonomika.dev/qct"
+ARG API_BASE_URL="http://localhost:5500"
+ARG STATIC_URL="http://localhost:9000/qct"
+ARG GIT_HASH="unknown"
+
 ENV NEXT_PUBLIC_API_BASE_URL=${API_BASE_URL}
 ENV NEXT_PUBLIC_STATIC_URL=${STATIC_URL}
+ENV GIT_HASH=${GIT_HASH}
 
 COPY . .
 RUN bun run build
