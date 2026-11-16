@@ -104,7 +104,80 @@ type LocationStatus = "locating" | "granted" | "denied" | "unavailable";
 type MenuRoomState = {
     menuId: string;
     eventSource: EventSource;
+    liveCount: number | null;
 };
+
+// The joined room is kept outside React so it survives page navigation and component unmounts.
+let menuRoomState: MenuRoomState | null = null;
+const menuRoomListeners = new Set<() => void>();
+
+function emitMenuRoomChange() {
+    for (const listener of menuRoomListeners) {
+        listener();
+    }
+}
+
+function subscribeMenuRoom(listener: () => void) {
+    menuRoomListeners.add(listener);
+    return () => {
+        menuRoomListeners.delete(listener);
+    };
+}
+
+function getMenuRoomSnapshot() {
+    return menuRoomState;
+}
+
+function getServerMenuRoomSnapshot(): MenuRoomState | null {
+    return null;
+}
+
+function setMenuRoomLiveCount(eventSource: EventSource, liveCount: number) {
+    if (menuRoomState?.eventSource !== eventSource) {
+        return;
+    }
+
+    menuRoomState = { ...menuRoomState, liveCount };
+    emitMenuRoomChange();
+}
+
+function joinMenuRoom(menuId: string) {
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
+    if (!apiBase || menuRoomState?.menuId === menuId) {
+        return;
+    }
+
+    // Only one room can be joined at a time: close the previous SSE connection.
+    menuRoomState?.eventSource.close();
+
+    const eventSource = new EventSource(`${apiBase}/menu/${menuId}/room`, {
+        withCredentials: true,
+    });
+
+    eventSource.addEventListener("message", event => {
+        try {
+            const data = JSON.parse(event.data);
+            if (typeof data.joinedCount === "number") {
+                setMenuRoomLiveCount(eventSource, data.joinedCount);
+            }
+        } catch {
+            // ignore
+        }
+    });
+
+    menuRoomState = { menuId, eventSource, liveCount: null };
+    emitMenuRoomChange();
+}
+
+function leaveMenuRoom() {
+    if (!menuRoomState) {
+        return;
+    }
+
+    menuRoomState.eventSource.close();
+    menuRoomState = null;
+    emitMenuRoomChange();
+}
 
 const DEFAULT_COORDINATES: Coordinates = {
     lat: 10.76,
@@ -367,9 +440,8 @@ export function HomeExplorer() {
         enabled: Boolean(focusedMenu?.pois && focusedMenu.pois.length > 0),
     });
 
-    // Room state (the open SSE connection is the source of truth) & live count
-    const [roomState, setRoomState] = React.useState<MenuRoomState | null>(null);
-    const [liveStreamRoomCount, setLiveStreamRoomCount] = React.useState<number | null>(null);
+    // Joined room state (kept alive across page navigation; the SSE connection is the source of truth)
+    const roomState = React.useSyncExternalStore(subscribeMenuRoom, getMenuRoomSnapshot, getServerMenuRoomSnapshot);
 
     const isRoomJoined = Boolean(menuId && roomState?.menuId === menuId);
 
@@ -379,34 +451,19 @@ export function HomeExplorer() {
         enabled: Boolean(menuId),
     });
 
-    const roomCount = liveStreamRoomCount ?? initialRoomData?.joinedCount ?? null;
+    const roomCount =
+        (roomState?.menuId === menuId ? roomState.liveCount : null) ?? initialRoomData?.joinedCount ?? null;
 
     const handleToggleRoomJoined = React.useCallback(() => {
         if (!menuId) return;
 
-        // Leaving the room: close its EventSource, which also marks the room as not joined
-        if (roomState?.menuId === menuId) {
-            roomState.eventSource.close();
-            setRoomState(null);
+        if (isRoomJoined) {
+            leaveMenuRoom();
             return;
         }
 
-        // Switching rooms: drop the previous connection first
-        roomState?.eventSource.close();
-        setLiveStreamRoomCount(null);
-
-        const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
-        if (!apiBase) {
-            setRoomState(null);
-            return;
-        }
-
-        const eventSource = new EventSource(`${apiBase}/menu/${menuId}/room`, {
-            withCredentials: true,
-        });
-
-        setRoomState({ menuId, eventSource });
-    }, [menuId, roomState]);
+        joinMenuRoom(menuId);
+    }, [menuId, isRoomJoined]);
 
     // Live Geolocation Watching when joined room
     React.useEffect(() => {
@@ -686,49 +743,6 @@ export function HomeExplorer() {
         };
     }, [isRoomJoined, menuPois, matchingPoisInGeofence, activeTrack, isPlaying]);
 
-    // SSE connection for menu room events (the connection itself is held in room state)
-    React.useEffect(() => {
-        if (!roomState) {
-            return;
-        }
-
-        const { eventSource } = roomState;
-
-        const handleMessage = (event: MessageEvent) => {
-            try {
-                const data = JSON.parse(event.data);
-                if (typeof data.joinedCount === "number") {
-                    setLiveStreamRoomCount(data.joinedCount);
-                }
-            } catch {
-                // ignore
-            }
-        };
-
-        eventSource.addEventListener("message", handleMessage);
-
-        return () => {
-            eventSource.removeEventListener("message", handleMessage);
-        };
-    }, [roomState]);
-
-    // Leave the room when navigating to another menu
-    React.useEffect(() => {
-        if (!roomState || !menuId || roomState.menuId === menuId) {
-            return;
-        }
-
-        roomState.eventSource.close();
-        queueMicrotask(() => setRoomState(null));
-    }, [menuId, roomState]);
-
-    // Close the room connection when the component unmounts
-    React.useEffect(() => {
-        return () => {
-            roomState?.eventSource.close();
-        };
-    }, [roomState]);
-
     // Auto-fit map to menu POIs when viewing a menu
     React.useEffect(() => {
         if (!isMapLoaded || !mapRef.current || !focusedMenu || menuPois.length === 0) {
@@ -768,14 +782,11 @@ export function HomeExplorer() {
     }, [isMapLoaded, focusedMenu, menuPois, centerMapAt]);
 
     const handleClearMenu = React.useCallback(() => {
-        roomState?.eventSource.close();
-        setRoomState(null);
-        setLiveStreamRoomCount(null);
         const nextParams = new URLSearchParams(searchParams.toString());
         nextParams.delete("menuId");
         const qs = nextParams.toString();
         router.replace(qs ? `${pathname}?${qs}` : pathname);
-    }, [roomState, searchParams, router, pathname]);
+    }, [searchParams, router, pathname]);
 
     const handleSelectMenu = React.useCallback(
         (targetMenuId: string) => {
