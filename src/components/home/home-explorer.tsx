@@ -1885,6 +1885,7 @@ export function HomeExplorer() {
                     onEnded={() => {
                         setIsPlaying(false);
                         setCurrentTime(0);
+                        console.log("hello");
                     }}
                     onError={() => {
                         setIsPlaying(false);
